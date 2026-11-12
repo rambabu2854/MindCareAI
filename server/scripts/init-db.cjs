@@ -1,0 +1,10 @@
+require('dotenv').config();
+const {existsSync,closeSync,openSync,mkdirSync}=require('node:fs');
+const {resolve,dirname}=require('node:path');
+const {execFileSync}=require('node:child_process');
+const url=process.env.DATABASE_URL||'file:./mindcare.db';
+if(!url.startsWith('file:'))throw new Error('This prototype requires a SQLite file URL.');
+const target=resolve(__dirname,'../prisma',url.slice(5));
+mkdirSync(dirname(target),{recursive:true});
+if(!existsSync(target))closeSync(openSync(target,'wx'));
+execFileSync(process.execPath,[resolve(__dirname,'../node_modules/prisma/build/index.js'),'db','push','--skip-generate'],{cwd:resolve(__dirname,'..'),env:{...process.env,DATABASE_URL:url},stdio:'inherit'});

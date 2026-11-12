@@ -1,0 +1,8 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {inspect,validMetric}=require('../dist/quality');
+const now=new Date('2026-01-01');
+const p=(id,overrides={})=>({id,firstName:'Example'+id,lastName:'Synthetic',gender:'Female',contactInfo:'example',dateOfBirth:new Date('1990-01-01'),outcomeMetrics:[],...overrides});
+test('empty dataset has null completeness, not invented records',()=>{const r=inspect([],now);assert.equal(r.completenessScore,null);assert.equal(r.totalRecords,0);});
+test('complete records can reach 100 and all blank required fields reach zero',()=>{assert.equal(inspect([p('1')],now).completenessScore,100);assert.equal(inspect([p('1',{firstName:'',lastName:' ',gender:'',contactInfo:null})],now).completenessScore,0);});
+test('multiple findings are not counted as multiple affected patients',()=>{const r=inspect([p('1',{firstName:'',contactInfo:null})],now);assert.equal(r.findings.length,2);assert.equal(r.patientsWithIssues,1);assert.equal(r.completenessScore,50);});
+test('duplicate candidates normalize name whitespace and case',()=>{const r=inspect([p('1',{firstName:'Jane'}),p('2',{firstName:' jane '})],now);assert.equal(r.findings.filter(f=>f.type==='DUPLICATE').length,2);});
+test('metric boundaries, integer checks, unknown types and future dates',()=>{const m={id:'m',metricType:'GAD7',score:21,recordedAt:new Date('2025-01-01')};assert.ok(validMetric(m,now));for(const patch of [{score:22},{score:-1},{score:1.5},{metricType:'UNKNOWN'},{recordedAt:new Date('2027-01-01')},{recordedAt:new Date('invalid')}])assert.equal(validMetric({...m,...patch},now),false);assert.ok(validMetric({...m,metricType:'PHQ9',score:27},now));});

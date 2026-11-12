@@ -1,0 +1,12 @@
+import 'dotenv/config';
+import { PrismaClient } from '@prisma/client';
+import { createApp } from './app';
+import {clinicalTick} from './clinical';
+const prisma=new PrismaClient();
+const origins=(process.env.APP_ORIGINS||'http://localhost:3100,http://127.0.0.1:3100').split(',').map(s=>s.trim());
+const secureCookies=process.env.SECURE_COOKIES==='true';
+if(process.env.NODE_ENV==='production' && !secureCookies && process.env.LOCAL_ONLY!=='true')throw new Error('Production requires secure cookies and HTTPS; LOCAL_ONLY=true is for loopback use only.');
+const host=process.env.LOCAL_ONLY==='true'?'127.0.0.1':(process.env.HOST||'127.0.0.1');
+const server=createApp(prisma,{origins,secureCookies}).listen(Number(process.env.PORT||4100),host,()=>console.log(`MindCare API: http://${host}:${process.env.PORT||4100}`));
+const clinicalTimer=setInterval(()=>void clinicalTick(prisma).catch(()=>console.error('Clinical scheduler failed.')),60000);clinicalTimer.unref();void clinicalTick(prisma).catch(()=>console.error('Clinical preparation failed.'));
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>void prisma.$disconnect().then(()=>process.exit(0))));

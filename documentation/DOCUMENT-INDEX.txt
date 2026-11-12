@@ -1,0 +1,8 @@
+MindCare AI documentation v3.0 - 13 October 2026
+
+01-Design-HLD-LLD.pdf  SHA256 041315b0b4b7f1dd3c2dba6769e91833d14ab9c79ddfed62d279acc7958bf75a
+02-Architecture-Technical-Flow.pdf  SHA256 93e3587151b1aa3d3b4d597469fb754c5fa72096ee42c7c31d2df28a2bc12495
+03-Working-Functionality.pdf  SHA256 5adb8583b596f6a44f7fe34d56dd06154436e0adffed4b5b0d30ae9ffa65844b
+04-Test-Cases-Verification.pdf  SHA256 d38cc76d8c2bc2fe37f733dc5df9d3eb31213c7cc7ae967daaf922a97b1eaf75
+05-Production-Issues-Runbook.pdf  SHA256 0cf3e894e9cfd8c86daea3db535fd1cbc496929405e4fe5fb427284f13d35238
+06-Production-Security-Guide.pdf  SHA256 5acecdd3b8be56cc67d47ffa7daf43ad4be68ebd48a93132462d90f5f307c78c

@@ -1,0 +1,308 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String        @id @default(uuid())
+  email          String        @unique
+  passwordHash   String
+  firstName      String
+  lastName       String
+  role           String        @default("CLINICIAN")
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  clinician      Clinician?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  auditLogs      AuditLog[]
+}
+
+model Organization {
+  id             String         @id @default(uuid())
+  name           String
+  dataOrigin     String         @default("UNVERIFIED")
+  address        String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  users          User[]
+  patients       Patient[]
+  clinicians     Clinician[]
+  subscriptions  Subscription[]
+}
+
+model Session {
+  tokenHash String @id
+  userId String
+  expiresAt DateTime
+  @@index([userId])
+}
+
+model DataSourceFile {
+  id String @id @default(uuid())
+  organizationId String
+  name String
+  filePath String
+  dataOrigin String @default("USER_SUPPLIED")
+  createdAt DateTime @default(now())
+  @@index([organizationId])
+}
+
+model DataConnection {
+  id String @id @default(uuid())
+  organizationId String @unique
+  fileId String
+  mappingJson String
+  createdAt DateTime @default(now())
+}
+
+model DataReview {
+  id String @id @default(uuid())
+  organizationId String
+  patientId String
+  userId String
+  reason String
+  assessmentJson String
+  createdAt DateTime @default(now())
+  @@index([organizationId, patientId])
+}
+
+model EvidenceRecord {
+  id String @id @default(uuid())
+  organizationId String
+  userId String
+  title String
+  category String
+  contribution String
+  personalRole String
+  sourceUrl String
+  limitations String
+  status String @default("SELF_REPORTED")
+  createdAt DateTime @default(now())
+  @@index([organizationId])
+}
+
+model Clinician {
+  id             String         @id @default(uuid())
+  userId         String         @unique
+  user           User           @relation(fields: [userId], references: [id])
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id])
+  specialty      String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  patients       Patient[]
+  appointments   Appointment[]
+  clinicalNotes  ClinicalNote[]
+  therapySessions TherapySession[]
+}
+
+model Patient {
+  id             String         @id @default(uuid())
+  firstName      String
+  lastName       String
+  dateOfBirth    DateTime
+  gender         String
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id])
+  clinicianId    String?
+  clinician      Clinician?     @relation(fields: [clinicianId], references: [id])
+  contactInfo    String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  appointments       Appointment[]
+  diagnoses          Diagnosis[]
+  medications        Medication[]
+  therapySessions    TherapySession[]
+  clinicalNotes      ClinicalNote[]
+  riskPredictions    RiskPrediction[]
+  outcomeMetrics     OutcomeMetric[]
+  dataQualityIssues  DataQualityIssue[]
+}
+
+model Appointment {
+  id             String         @id @default(uuid())
+  patientId      String
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  clinicianId    String
+  clinician      Clinician      @relation(fields: [clinicianId], references: [id])
+  scheduledAt    DateTime
+  status         String         // SCHEDULED, COMPLETED, NO_SHOW, CANCELLED
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Diagnosis {
+  id             String         @id @default(uuid())
+  patientId      String
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  condition      String
+  diagnosedAt    DateTime
+  status         String         // ACTIVE, RESOLVED
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Medication {
+  id             String         @id @default(uuid())
+  patientId      String
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  name           String
+  dosage         String
+  startDate      DateTime
+  endDate        DateTime?
+  status         String         // ACTIVE, DISCONTINUED
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model TherapySession {
+  id             String         @id @default(uuid())
+  patientId      String
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  clinicianId    String
+  clinician      Clinician      @relation(fields: [clinicianId], references: [id])
+  sessionDate    DateTime
+  notes          String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model ClinicalNote {
+  id             String         @id @default(uuid())
+  patientId      String
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  clinicianId    String
+  clinician      Clinician      @relation(fields: [clinicianId], references: [id])
+  content        String
+  date           DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model RiskPrediction {
+  id             String         @id @default(uuid())
+  patientId      String
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  riskScore      Float
+  riskLevel      String         // LOW, MEDIUM, HIGH, CRITICAL
+  predictionDate DateTime       @default(now())
+  overridden     Boolean        @default(false)
+  overrideReason String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  aiExplanations AiExplanation[]
+}
+
+model AiExplanation {
+  id               String         @id @default(uuid())
+  riskPredictionId String
+  riskPrediction   RiskPrediction @relation(fields: [riskPredictionId], references: [id])
+  factor           String
+  contribution     Float
+  createdAt        DateTime       @default(now())
+}
+
+model OutcomeMetric {
+  id             String         @id @default(uuid())
+  patientId      String
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  metricType     String         // PHQ9, GAD7, SATISFACTION
+  score          Float
+  recordedAt     DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+}
+
+model AuditLog {
+  id             String         @id @default(uuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id])
+  action         String
+  entityType     String
+  entityId       String
+  details        String?
+  createdAt      DateTime       @default(now())
+}
+
+model DataQualityIssue {
+  id             String         @id @default(uuid())
+  patientId      String?
+  patient        Patient?       @relation(fields: [patientId], references: [id])
+  issueType      String         // MISSING_FIELD, ANOMALY, DUPLICATE
+  field          String?
+  description    String
+  resolved       Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Notification {
+  id             String         @id @default(uuid())
+  userId         String
+  message        String
+  isRead         Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+}
+
+model Feedback {
+  id             String         @id @default(uuid())
+  userId         String
+  feature        String
+  rating         Int
+  comments       String?
+  createdAt      DateTime       @default(now())
+}
+
+model ClinicalSource {
+  id String @id @default(uuid())
+  organizationId String @unique
+  name String
+  origin String @default("USER_SUPPLIED")
+  datasetJson String
+  configJson String @default("{}")
+  weightsJson String @default("{}")
+  revision Int @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+model ClinicalAction {
+  id String @id @default(uuid())
+  organizationId String
+  sourceId String
+  patientId String
+  userId String
+  kind String
+  payloadJson String
+  createdAt DateTime @default(now())
+  @@index([organizationId, sourceId, patientId])
+}
+
+model ClinicalSnapshot {
+  id String @id @default(uuid())
+  organizationId String
+  sourceId String
+  payloadJson String
+  createdAt DateTime @default(now())
+  @@index([organizationId, sourceId])
+}
+
+model Subscription {
+  id             String         @id @default(uuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id])
+  planType       String
+  status         String         // ACTIVE, INACTIVE, CANCELLED
+  startDate      DateTime
+  endDate        DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}

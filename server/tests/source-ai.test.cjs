@@ -1,0 +1,24 @@
+const {test,after}=require('node:test');
+const assert=require('node:assert/strict');
+const {DatabaseSync}=require('node:sqlite');
+const {mkdtempSync,mkdirSync,rmSync}=require('node:fs');
+const {tmpdir}=require('node:os');
+const {join,resolve,sep}=require('node:path');
+const {inspectSource,readMappedSource,openSource}=require('../dist/source');
+const {analyzeCohort}=require('../dist/ai');
+const dir=mkdtempSync(join(tmpdir(),'mindcare-source-tests-'));
+process.env.DATA_SOURCE_ROOT=dir;
+const file=join(dir,'company.db');
+const db=new DatabaseSync(file);
+db.exec("CREATE TABLE people(id TEXT, first TEXT, last TEXT, dob TEXT, sex TEXT, contact TEXT);CREATE TABLE scores(id TEXT, person TEXT, measure TEXT, value REAL, observed INTEGER);INSERT INTO people VALUES('1','Example','One','1990-01-01','Female',NULL);INSERT INTO scores VALUES('m1','1','PHQ-9',12,1735689600);INSERT INTO scores VALUES('m2','missing','GAD-7',10,1735689600);");db.close();
+const mapping={patients:{table:'people',id:'id',firstName:'first',lastName:'last',dateOfBirth:'dob',gender:'sex',contactInfo:'contact'},outcomes:{table:'scores',id:'id',patientId:'person',metricType:'measure',score:'value',recordedAt:'observed'}};
+after(()=>{if(!resolve(dir).startsWith(resolve(tmpdir())+sep))throw Error('Unsafe cleanup');rmSync(dir,{recursive:true,force:true});});
+test('schema inspection and non-Prisma column mapping work',()=>{assert.equal(inspectSource('company.db').length,2);const r=readMappedSource('company.db',mapping,'connection');assert.equal(r.records.length,1);assert.equal(r.orphanOutcomes,1);assert.equal(r.records[0].id,'source:connection:1');assert.equal(r.records[0].outcomeMetrics[0].metricType,'PHQ9');assert.equal(r.records[0].outcomeMetrics[0].recordedAt.toISOString(),'2025-01-01T00:00:00.000Z');});
+test('source reads are read-only and respect permitted root',()=>{const d=openSource('company.db');try{assert.throws(()=>d.exec('DELETE FROM people'));}finally{d.close();}assert.throws(()=>openSource('../outside.db'));});
+test('invalid mappings and SQL identifiers fail before queries',()=>{assert.throws(()=>readMappedSource('company.db',{...mapping,patients:{...mapping.patients,table:'people; DROP TABLE scores;'}},'x'));assert.throws(()=>readMappedSource('company.db',{...mapping,outcomes:{...mapping.outcomes,score:'unknown'}},'x'));assert.equal(inspectSource('company.db').length,2);});
+test('refresh reads updates to the connected file without an import',()=>{const d=new DatabaseSync(file);d.exec("UPDATE scores SET value=8 WHERE id='m1'");d.close();assert.equal(readMappedSource('company.db',mapping,'connection').records[0].outcomeMetrics[0].score,8);});
+test('duplicate patient identifiers are rejected rather than combined',()=>{const d=new DatabaseSync(file);d.exec("INSERT INTO people SELECT * FROM people");d.close();assert.throws(()=>readMappedSource('company.db',mapping,'x'),/not unique/);const cleanup=new DatabaseSync(file);cleanup.exec('DELETE FROM people WHERE rowid>1');cleanup.close();});
+function cohort(n=60){return Array.from({length:n},(_,i)=>({id:String(i).padStart(3,'0'),firstName:'Synthetic',lastName:String(i),dateOfBirth:new Date('1990-01-01'),gender:'Female',contactInfo:'example',outcomeMetrics:[{id:'m'+i,metricType:'PHQ9',score:5+(i%3),recordedAt:new Date('2025-01-01')},{id:'g'+i,metricType:'GAD7',score:5+(i%3),recordedAt:new Date('2025-01-01')}]}));}
+test('AI learns a reproducible model and identifies a synthetic outlier',()=>{const rows=cohort();rows[59].dateOfBirth=new Date('1930-01-01');rows[59].outcomeMetrics[0].score=27;rows[59].outcomeMetrics[1].score=21;const a=analyzeCohort(rows,new Date('2026-01-01')),b=analyzeCohort([...rows].reverse(),new Date('2026-01-01'));assert.equal(a.status,'READY');assert.deepEqual(a,b);const top=[...a.results].sort((a,b)=>b.anomalyScore-a.anomalyScore)[0];assert.equal(top.patientId,'059');assert.ok(top.unusual);assert.equal(a.metadata.algorithm,'Isolation Forest');});
+test('constant data is not presented as a group of anomalous patients',()=>{const rows=cohort().map(p=>({...p,outcomeMetrics:[]}));const r=analyzeCohort(rows,new Date('2026-01-01'));assert.equal(r.results.filter(p=>p.unusual).length,0);});
+test('AI reports insufficient data and fingerprints changes',()=>{assert.equal(analyzeCohort(cohort(3)).status,'INSUFFICIENT_DATA');const rows=cohort();const before=analyzeCohort(rows,new Date('2026-01-01'));rows[0].outcomeMetrics[0].score=25;assert.notEqual(analyzeCohort(rows,new Date('2026-01-01')).metadata.trainingSha256,before.metadata.trainingSha256);});

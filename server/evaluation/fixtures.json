@@ -1,0 +1,167 @@
+{
+  "asOf": "2026-01-01T00:00:00Z",
+  "flaggedPatientIds": [
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "p7",
+    "p8",
+    "p10",
+    "p11",
+    "p12"
+  ],
+  "records": [
+    {
+      "firstName": "Example1",
+      "gender": "Female",
+      "outcomeMetrics": [],
+      "id": "p1",
+      "contactInfo": "example",
+      "dateOfBirth": "1990-01-01",
+      "lastName": "Synthetic"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [],
+      "gender": "Female",
+      "id": "p2",
+      "contactInfo": null,
+      "firstName": "Example2",
+      "dateOfBirth": "1990-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [
+        {
+          "id": "m3",
+          "metricType": "GAD7",
+          "score": 22,
+          "recordedAt": "2025-01-01"
+        }
+      ],
+      "gender": "Female",
+      "id": "p3",
+      "contactInfo": "example",
+      "firstName": "Example3",
+      "dateOfBirth": "1990-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [
+        {
+          "id": "m4",
+          "metricType": "PHQ9",
+          "score": 1.5,
+          "recordedAt": "2025-01-01"
+        }
+      ],
+      "gender": "Female",
+      "id": "p4",
+      "contactInfo": "example",
+      "firstName": "Example4",
+      "dateOfBirth": "1990-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [],
+      "gender": "Female",
+      "id": "p5",
+      "contactInfo": "example",
+      "firstName": "Example5",
+      "dateOfBirth": "2030-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [],
+      "gender": "Female",
+      "id": "p6",
+      "contactInfo": "example",
+      "firstName": "Duplicate",
+      "dateOfBirth": "1990-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [],
+      "gender": "Female",
+      "id": "p7",
+      "contactInfo": "example",
+      "firstName": " duplicate ",
+      "dateOfBirth": "1990-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [
+        {
+          "id": "m8",
+          "metricType": "PHQ9",
+          "score": -1,
+          "recordedAt": "2025-01-01"
+        }
+      ],
+      "gender": "Female",
+      "id": "p8",
+      "contactInfo": "example",
+      "firstName": "Example8",
+      "dateOfBirth": "1990-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [
+        {
+          "id": "m9",
+          "metricType": "GAD7",
+          "score": 21,
+          "recordedAt": "2025-01-01"
+        }
+      ],
+      "gender": "Female",
+      "id": "p9",
+      "contactInfo": "example",
+      "firstName": "Example9",
+      "dateOfBirth": "1990-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [
+        {
+          "id": "m10",
+          "metricType": "GAD7",
+          "score": 10,
+          "recordedAt": "2030-01-01"
+        }
+      ],
+      "gender": "Female",
+      "id": "p10",
+      "contactInfo": "example",
+      "firstName": "Example10",
+      "dateOfBirth": "1990-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [
+        {
+          "id": "m11",
+          "metricType": "UNKNOWN",
+          "score": 1,
+          "recordedAt": "2025-01-01"
+        }
+      ],
+      "gender": "Female",
+      "id": "p11",
+      "contactInfo": "example",
+      "firstName": "Example11",
+      "dateOfBirth": "1990-01-01"
+    },
+    {
+      "lastName": "Synthetic",
+      "outcomeMetrics": [],
+      "gender": "Female",
+      "id": "p12",
+      "contactInfo": "example",
+      "firstName": " ",
+      "dateOfBirth": "1990-01-01"
+    }
+  ]
+}

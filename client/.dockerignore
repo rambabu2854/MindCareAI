@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+.env*
+*.log
+.git
+prisma/*.db*
+evaluation-results
+.next-v2
