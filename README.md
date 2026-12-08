@@ -24,3 +24,9 @@ The framework includes appointment non-attendance estimation, anomaly detection,
 Run npm run verify after setup. The delivered application passed 65 backend tests, repository checks, mock-data regression checks, client lint and the production build. This is software verification, not clinical validation.
 
 See [clinical workflows](CLINICAL-GUIDE.md), [model evaluation](INTELLIGENCE-GUIDE.md), and the [architecture, test, security and operations manuals](documentation/). The October manuals also describe a separate prebuilt Windows bundle. This source repository builds its own dependencies, working database and sample files locally.
+
+## License
+
+This project's code is available under the [MIT License](LICENSE).
+Copyright (c) 2026 Rambabu Tangirala. Third-party dependencies retain their own licenses.
+The bundled October manuals predate this licensing decision; their references to a pending repository license are superseded by LICENSE.

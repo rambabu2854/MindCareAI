@@ -11,5 +11,6 @@
     "start": "node run.cjs",
     "verify": "node scripts/verify.cjs",
     "check:repo": "node scripts/check-repository.cjs"
-  }
+  },
+  "license": "MIT"
 }
