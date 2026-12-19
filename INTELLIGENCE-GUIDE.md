@@ -21,7 +21,7 @@ The patient workspace now includes clinical model inspection, per-feature Shaple
 
 ## Data and interpretation
 
-The user authorized mock data and unvalidated clinical models. Training is therefore deliberately limited to the included sample source. The models learn authored simulated labels, not observed clinical events or actual treatment response. They cannot establish suicide-risk accuracy, medication benefit, clinical efficacy or fair clinical performance. The treatment indicator is an illustrative binary feature, not a specific medication comparison.
+Training is restricted to the bundled sample dataset. Both clinical models use simulated labels and remain unvalidated. They cannot establish suicide-risk accuracy, medication benefit, clinical efficacy or fair clinical performance. The treatment indicator is an illustrative binary feature, not a specific medication comparison.
 
 The display thresholds (AUC ≥0.80, Brier ≤0.15, subgroup n ≥30 and selection-to-overall ratio 0.80–1.25) are review signals, not validated release criteria. Failed thresholds remain visible and do not block **evaluation-only** inspection. No production model promotion exists. Feature-mean changes above 0.15 trigger review; this is not a labeled performance-drift measurement. Small subgroup samples remain explicitly identified.
 

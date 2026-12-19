@@ -3,7 +3,7 @@ const {existsSync,closeSync,openSync,mkdirSync}=require('node:fs');
 const {resolve,dirname}=require('node:path');
 const {execFileSync}=require('node:child_process');
 const url=process.env.DATABASE_URL||'file:./mindcare.db';
-if(!url.startsWith('file:'))throw new Error('This prototype requires a SQLite file URL.');
+if(!url.startsWith('file:'))throw new Error('Set DATABASE_URL to a SQLite file URL for the MindCare application database.');
 const target=resolve(__dirname,'../prisma',url.slice(5));
 mkdirSync(dirname(target),{recursive:true});
 if(!existsSync(target))closeSync(openSync(target,'wx'));

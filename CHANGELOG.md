@@ -1,4 +1,10 @@
-# MindCare AI 0.4.1
+# MindCare AI
+
+## Unreleased
+
+Updated the server dependency tree and replaced ts-node-dev with Node watch mode. The ExcelJS and Prisma configuration overrides are pinned in server/package.json. Recheck workbook imports and client generation when updating these packages. Both npm audits reported zero known vulnerabilities on December 19, 2026.
+
+## 0.4.1
 
 This evaluation release adds a guided sample visit, architecture diagram, screenshots, updated manuals, a deployment checklist and contributor guidance. The verification workflow runs on pushes and pull requests. The launcher and setup script now direct users to a private credential file instead of printing passwords.
 

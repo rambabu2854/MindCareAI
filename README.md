@@ -1,10 +1,10 @@
 # MindCare AI
 
-MindCare integrates mental-health records into a local clinician workspace. A clinician can prepare a visit, retrieve the original notes used in the briefing, review decision support, and document the chosen plan and follow-up. External data sources are read-only. Clinical models trained on mock labels are unvalidated and intended for evaluation.
+MindCare integrates mental-health records into a local clinician workspace. Clinicians can review a visit brief, assess suggested next steps, and record their plan and follow-up. A separate search ranks prior notes by similarity to the current symptoms. External data sources are read-only. Clinical models trained on mock labels are unvalidated and intended for evaluation.
 
 ![Doctor workspace with a generated patient chart](documentation/images/chart.png)
 
-[Automated checks](https://github.com/rambabu2854/MindCareAI/actions) · [Setup and adapters](RELEASE-GUIDE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Automated checks](https://github.com/rambabu2854/MindCareAI/actions) | [Setup and adapters](RELEASE-GUIDE.md) | [Security](SECURITY.md) | [Contributing](CONTRIBUTING.md)
 
 ## Run locally
 
