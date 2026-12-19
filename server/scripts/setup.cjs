@@ -27,7 +27,7 @@ async function main(){
  await ensureDemoSource(prisma,user.organizationId);
  await ensureClinicalDemo(prisma,user.organizationId);
  writeFileSync('.local-login.txt',`LOCAL SYNTHETIC DEMO ACCOUNT\nEmail: ${email}\nPassword: ${password}\nKeep this file private. This credential is only for the included local demo.\n`,{mode:0o600});
- console.log(`Created SYNTHETIC workspace with 30 example patients.\nEmail: ${email}\nPassword: ${password}\nSave this password privately. It is not stored in plaintext by the application.`);
+ console.log('Demo records created. Read server/.local-login.txt privately for your sign-in.');
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;}).finally(()=>prisma.$disconnect());
 

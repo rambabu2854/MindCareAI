@@ -23,7 +23,7 @@ async function main(){
  if(!ready)throw new Error('Services did not become ready. Inspect the logs folder.');
  console.log('MindCare Clinical is ready: http://127.0.0.1:3100/clinic\nKeep this launcher open. Press Enter to stop both services.');
  const loginFile=join(root,'server/.local-login.txt');
- if(existsSync(loginFile))console.log(readFileSync(loginFile,'utf8'));
+ if(existsSync(loginFile))console.log('Sign-in details are in server/.local-login.txt.');
  process.stdin.resume();process.stdin.once('data',()=>stop());
 }
 main().catch(error=>{console.error(error.message);stop(1);});

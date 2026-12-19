@@ -1,6 +1,6 @@
 # MindCare Clinical
 
-Start with `START.cmd` and open http://127.0.0.1:3100/clinic. Sign-in details are in `LOCAL-LOGIN.txt`. Stop the previous MindCare launcher first; both versions use ports 3100/4100. Copy the entire folder to your desktop, keeping dependencies and data together. Node.js 24 is installed on this computer.
+Follow the [source installation instructions](README.md). Open http://127.0.0.1:3100/clinic and use the credentials generated in server/.local-login.txt.
 
 ## Doctor workflow
 
@@ -18,7 +18,7 @@ AI opt-out suppresses suggestions, forecasts and predictions, and excludes the p
 
 The original files contain 1,000 patients, 10 doctors and 7,000 visits: six historical and one upcoming visit per patient. There are 10,072 assessments, 1,000 diagnoses, 1,000 medication histories, 34 allergy records, 100 NPS responses and 5,036 operational records. These counts describe the supplied synthetic fixture.
 
-Equivalent JSON, SQLite, XLSX and entity CSV files are under `mock-data`. A browser verification decision for P0003 adds one local encounter and a clearly labeled demo medication; original fixture files remain unchanged. Missing histories, one invalid assessment and one inconsistent medication date deliberately exercise checks.
+Setup generates JSON, SQLite and CSV files in mock-data. Run `node server/scripts/demo-workbook.cjs` to add the optional XLSX workbook. Missing histories, one invalid assessment and one inconsistent medication date deliberately exercise checks.
 
 ## Connection support
 
@@ -138,4 +138,4 @@ Medication discussion rules cite [NICE NG222](https://www.nice.org.uk/guidance/n
 
 `npm run verify` runs backend tests, synthetic regression, client lint and production build. Tests use isolated databases. Live company connector tests remain dependent on that company's infrastructure and credentials.
 
-This local bundle includes synthetic databases and a demo password. Do not publish the whole bundle as source. Nothing has been initialized or uploaded to Git. Real deployment requires validated clinical workflows and suitable privacy, identity and operational controls; demonstration tests do not establish clinical effectiveness.
+Real deployment requires validated clinical workflows and suitable privacy, identity and operational controls; demonstration tests do not establish clinical effectiveness.

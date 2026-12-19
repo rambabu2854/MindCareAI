@@ -1,8 +1,6 @@
-# MindCare AI 0.4.0 — October 13, 2026
+# MindCare AI 0.4.1
 
-## Start the desktop copy
-
-Open START.cmd, then http://127.0.0.1:3100/clinic. The local account is in LOCAL-LOGIN.txt. Keep the launcher open; press Enter there to stop. Node.js 24 or later is required. Portable Python 3.15.0 is included for Windows x64; no system Python installation is changed.
+Follow [local setup](README.md) before connecting sources.
 
 ## Connect a company's source
 
@@ -30,17 +28,6 @@ SQLite files must be under MINDCARE_IMPORT_ROOT (default mock-data). HTTPS API h
 
 Choose **Prepare relevant notes** in an open patient chart. This runs the local Python worker and returns up to five notes matching the current recorded symptoms. No cloud AI subscription or API key is needed. This release does not contain an external LLM or generative chatbot. Clinical models remain unvalidated, as agreed for mock-data development.
 
-## Python for a source checkout
+## Verification
 
-Install stable Python 3.15 from https://www.python.org/downloads/release/python-3150/. Set MINDCARE_PYTHON to the interpreter executable if it is not available as python3. The worker uses only the standard library. On Windows the launcher automatically finds runtime/python/python.exe when bundled. The package contains Python's license with the runtime.
-
-Official Windows x64 portable archive SHA-256:
-`a6999bcbcbe56f937159ef79c2630260eca99f65f7860bc5cd20430324079a44`
-
-## Verification and release boundary
-
-64 backend tests passed; repository hygiene, authored regression evaluation, frontend lint and production build passed. See verification/october-verification.log. Tests use temporary databases. Existing sample patients and signed decisions are retained. Database-driver configuration tests do not replace live company database testing.
-
-This is a working local framework package. Company deployment still requires its own credentials/schema mapping, TLS hosting, account lifecycle/access review, backup/restore acceptance, and clinical validation. No production certification is claimed.
-
-The working copy includes a private demo account, databases and dependencies. Do not upload the whole desktop folder. Before public source release, choose a repository license, exclude private data/credentials/runtime/builds, review the source archive and run check:repo. Nothing has been committed or uploaded to Git.
+Run `npm run verify` after setup. Check [security and deployment requirements](SECURITY.md) before company use.
