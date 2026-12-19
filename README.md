@@ -24,15 +24,21 @@ Open http://127.0.0.1:3100/clinic. The first setup creates a unique local sign-i
 
 ## Architecture
 
+MindCare reads from one active clinical source at a time. A company can keep its existing database. MindCare stores a local snapshot in SQLite and saves clinician decisions and audit records locally. It does not write changes back to the source.
+
 ```mermaid
-flowchart LR
-  DB[Read-only database or HTTPS API] --> M[Mapping and validation]
-  F[File upload] --> M
-  M --> S[(SQLite source snapshot)]
+flowchart TD
+  DB["Read-only databases<br/>Oracle, PostgreSQL, MySQL, MariaDB<br/>SQL Server, MongoDB, SQLite"]
+  F["File uploads<br/>CSV, TSV, XLSX, JSON"]
+  API["REST API<br/>JSON over HTTPS"]
+  DB --> M[Mapping and validation]
+  F --> M
+  API --> M
+  M --> S[(Local SQLite snapshot)]
   S --> A[Express API]
   A <--> P[Local Python note retrieval]
   A <--> U[Next.js clinician workspace]
-  A <--> D[(Local decisions and audit)]
+  A <--> D[(Local decisions and audit records)]
 ```
 
 ## Connect a source
