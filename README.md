@@ -1,10 +1,12 @@
 # MindCare AI
 
-MindCare integrates mental-health records into a local clinician workspace. Clinicians can review a visit brief, assess suggested next steps, and record their plan and follow-up. A separate search ranks prior notes by similarity to the current symptoms. External data sources are read-only.
+MindCare integrates mental-health records into a local clinician workspace. Clinicians can review a visit brief, assess suggested next steps, and record their plan and follow-up. A separate search ranks matching completed visit notes using the most recent recorded visit symptoms or, when unavailable, symptoms from the patient profile. External data sources are read-only.
 
 ![Doctor workspace with a generated patient chart](documentation/images/chart.png)
 
 [Automated checks](https://github.com/rambabu2854/MindCareAI/actions) | [Setup and adapters](RELEASE-GUIDE.md) | [Security](SECURITY.md) | [Contributing](CONTRIBUTING.md)
+
+**Upgrading from an earlier version?** [Review imported consent before enabling AI](RELEASE-GUIDE.md#upgrade-to-042).
 
 ## Run locally
 
@@ -53,13 +55,13 @@ Supported adapters: PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, MongoDB, SQL
 
 The framework includes appointment non-attendance estimation, anomaly detection, clinical model evaluation and local Python note retrieval. Note retrieval returns verbatim excerpts; medication checks are limited rules for clinician review. The application does not issue prescriptions.
 
-Run npm run verify after setup. The delivered application passed 65 backend tests, repository checks, mock-data regression checks, client lint and the production build. This is software verification, not clinical validation.
+Run npm run verify after setup. Version 0.4.2 passed 69 backend tests, repository checks, mock-data regression checks, client lint and the production build. [Separate integration checks](https://github.com/rambabu2854/MindCareAI/actions/runs/50508998264) passed for the Docker server image, Python note retrieval and disposable PostgreSQL, MySQL, MariaDB and MongoDB databases. Oracle and SQL Server still require live database tests. Software tests do not establish clinical effectiveness.
 
 ## Clinical Validation and Responsible AI
 
 MindCare AI includes configurable clinical decision-support models trained on simulated data for technical evaluation. Organizations must independently validate model performance before clinical deployment.
 
-See [clinical workflows](CLINICAL-GUIDE.md), [model evaluation](INTELLIGENCE-GUIDE.md), and the [architecture, test, security and operations manuals](documentation/). The manuals also describe a separate prebuilt Windows bundle. This source repository builds its own dependencies, working database and sample files locally.
+See [clinical workflows](CLINICAL-GUIDE.md), [model evaluation](INTELLIGENCE-GUIDE.md), and the [architecture, test, security and operations manuals](documentation/). This source repository builds its own dependencies, working database and sample files locally.
 
 ## License
 

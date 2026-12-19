@@ -25,14 +25,16 @@ Setup generates JSON, SQLite and CSV files in mock-data. Run `node server/script
 | Adapter | Implementation | Verification |
 |---|---|---|
 | SQLite | Read-only mapped tables within permitted import directory | Full supplied dataset read successfully |
-| PostgreSQL | pg driver; SELECTs in read-only transaction | Installed; no company server available |
-| MySQL/MariaDB | mysql2 driver; SELECTs in read-only transaction | Installed; no company server available |
+| PostgreSQL | pg driver; SELECTs in read-only transaction | Passed mapped import against a disposable database in CI |
+| MySQL/MariaDB | mysql2 driver; SELECTs in read-only transaction | Passed mapped import against a disposable database in CI |
 | SQL Server | mssql driver; mapped SELECTs | Installed; requires read-only account; no live company test |
 | Oracle | oracledb thin driver; read-only transaction | Installed; no live company test |
-| MongoDB | Collection reads with optional projection | Installed; requires read-only account; no live company test |
+| MongoDB | Collection reads with optional projection | Passed mapped import in CI. Use a read-only account for deployment |
 | HTTPS JSON API | Complete canonical bundle or mapped arrays | Controlled-response mapping test |
 | JSON/CSV/TSV | Bundle or entity files with field mapping | Parser/validation tests |
 | XLSX | Value-only entity-named worksheets | Round-trip test; formulas rejected |
+
+[Hosted test results](https://github.com/rambabu2854/MindCareAI/actions/runs/50508998264) include the server image, Python retrieval and four disposable databases. These tests use isolated credentials and sample records.
 
 This covers these adapters, not automatic compatibility with every database or API. Other engines, FHIR bundles, HL7 messages, XML, GraphQL-specific flows, pagination, OAuth renewal and proprietary EHR endpoints need adapters/transformation. A JSON API can serve a canonical export from those systems.
 
@@ -42,7 +44,9 @@ Each organization has one active source. Replacing it creates a new source ident
 
 Create a read-only account. Put its connection secret in the server's private `.env` file or a launcher environment variable named `MINDCARE_CONNECTOR_...`. Do not put credentials in browser profiles or public source files.
 
-Secret formats, using placeholders:
+In guided mode, enter connection fields in the form. The named server environment variable contains **only the password**, including for Oracle service names and SIDs. Restart the backend after changing it. See [connection steps](RELEASE-GUIDE.md).
+
+Use the following full secret formats only when guided mode is disabled:
 
 - PostgreSQL: `postgresql://READ_ONLY_USER:PASSWORD@HOST:5432/DATABASE`
 - MySQL: `mysql://READ_ONLY_USER:PASSWORD@HOST:3306/DATABASE`
@@ -101,6 +105,8 @@ Set `MINDCARE_API_HOSTS=api.yourcompany.example` on the server. HTTPS and explic
 The endpoint must return a complete snapshot; pagination is not followed. File/API limit: 20 MB. Dataset limits: 10,000 patients, 100,000 records/entity, 150,000 records total. Refresh uses full snapshots, not change-data capture. Failed refresh keeps the last good source and records a monitoring message. Scheduling runs only while the application is open.
 
 ### Data contract
+
+For AI consent, only true, yes or 1 enables AI (case-insensitive, surrounding spaces ignored). Missing, blank and unrecognized values disable AI on full import. Partial CSV updates preserve omitted fields. Local opt-outs persist across refreshes. A local grant applies to the current source revision. Recheck consent after a refresh.
 
 Every entity needs a unique string `id`. Related clinical rows need `patientId`; visits need `doctorId`. JSON symptoms are string arrays; CSV symptoms can use JSON arrays or pipe-separated strings. Dates should be ISO strings.
 

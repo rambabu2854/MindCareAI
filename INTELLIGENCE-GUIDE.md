@@ -29,4 +29,4 @@ Medication coverage is intentionally limited and has no comprehensive formulary,
 
 For dependency checks, add scalar `dependsOnVisitId` to a clinical event. For paired staff surveys, use `instrument`, `respondentId` (or `doctorId`), `phase` (`baseline` or `followup`) and numeric `score`; exactly one record for each phase is required. Existing NPS records without paired phases produce no paired estimate. Outcome t-tests assume independent patients; they do not adjust for confounding, site clustering or multiple testing. Economic outputs are projections from entered assumptions, not measured savings.
 
-Integration/scale and company deployment were excluded from this update. No Git operation was performed.
+Evaluate integration, performance and operational controls in the target environment before deployment.

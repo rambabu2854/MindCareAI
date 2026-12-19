@@ -1,6 +1,12 @@
-# MindCare AI 0.4.1
+# MindCare AI 0.4.2
 
 Follow [local setup](README.md) before connecting sources.
+
+## Upgrade to 0.4.2
+
+Earlier imports could store a denial such as No or 0 as true. A stored boolean cannot recover the original value. Before resuming AI, back up the stopped application and verify consent against the original source. Check that the saved mapping includes aiConsent. Refresh only with a verified mapping on the same source to preserve its decision history. A new connection replaces the active source. For file imports, merge a verified patient CSV with id and aiConsent for every existing patient. Check opt-outs in the workspace. Recheck any previous local grants.
+
+New demo setups generate varied visit notes. Existing databases are preserved. Use a separate clean checkout for the updated demo. Old generic notes may produce no matches.
 
 ## Connect a company's source
 

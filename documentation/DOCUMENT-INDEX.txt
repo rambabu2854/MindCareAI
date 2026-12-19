@@ -1,11 +1,11 @@
-MindCare AI framework documentation v3.0
+MindCare AI framework documentation v3.1
 Company-neutral edition. Supersedes prior documentation for repository distribution.
 
-01-Design-HLD-LLD.pdf | 8 pages | SHA256 6da7c4c678b3587a6a4f77cbb2b81c94d336dd93ae6acfa59f1871c782e0bf7b
-02-Architecture-Technical-Flow.pdf | 7 pages | SHA256 dd62aaa4517c73796941fb745b579e389869ad64c2af6983b8bfc7464292aa67
-03-Working-Functionality.pdf | 7 pages | SHA256 4753df9d4a2082f01008fe80d59ef1ce92cc397f2fc63a20a02d36e022468b3b
-04-Test-Cases-Verification.pdf | 8 pages | SHA256 fedb01928aff9694cebd64e625c16af69ff3a852569a6a93990e3d3040acc308
-05-Production-Issues-Runbook.pdf | 7 pages | SHA256 7159a9bc5d826874fdc1034d999da9d23f501ac6d2400204c28b786d2ae03252
-06-Production-Security-Guide.pdf | 8 pages | SHA256 738cc4c769f49590320cb53e3781670175db7d80a87180d26c2d50d77cb44d1d
+01-Design-HLD-LLD.pdf | 8 pages | SHA256 5f36ad0ca110784051e58ef5e6fa2879be2e72fff43c7c48f4fee09be84319fb
+02-Architecture-Technical-Flow.pdf | 7 pages | SHA256 27c13e744232e682a2bb3460e10cf20e78b105c8b9ab1e74a1a854e30e74d16a
+03-Working-Functionality.pdf | 7 pages | SHA256 c1695aefef32c48c2876a609e9c79d86ed0f40a528c3759c2cde531451fdac8b
+04-Test-Cases-Verification.pdf | 8 pages | SHA256 b44b9717fdccd26d913841d187b7c37c6c1f65ea01389781d7aa40f91d914143
+05-Production-Issues-Runbook.pdf | 7 pages | SHA256 5428024b8d162524ba245c9386be2b710e19c4c418b791621d835c3322ad19ca
+06-Production-Security-Guide.pdf | 8 pages | SHA256 7c6a7ad5a945d01c21a5894ad61a6efd8d171dc783021c5b87c78986358e0fca
 
 MIT license. See LICENSE.

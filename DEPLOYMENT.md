@@ -24,7 +24,9 @@ The client sends same-origin /api requests. The Next.js rewrite forwards them to
 
 LOCAL_ONLY=true binds the backend to loopback. Production mode requires SECURE_COOKIES=true unless LOCAL_ONLY=true. Production hosting has not been performed or validated. HTTPS and a trusted reverse proxy are required before external use; do not expose this local configuration publicly.
 
-## Optional local Docker workflow (not verified in this environment)
+## Optional local Docker workflow
+
+Use Docker Compose with BuildKit additional build contexts. Build from the repository root so the server image includes python-ai/prepare.py. The generated credential file is inside the container at /app/.local-login.txt. Keep it private and save it before recreating the container. The automated server image check covers Python retrieval. Test the full stack separately.
 
 `docker compose up --build -d` binds only the client to 127.0.0.1:3100. The API is internal to the Docker network, with a persistent named SQLite volume. After the first startup, run `docker compose exec server node scripts/setup.cjs` and save the generated credentials. No account is seeded automatically. This configuration uses HTTP for loopback use and is not a production hosting configuration.
 

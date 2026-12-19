@@ -1,6 +1,11 @@
 # MindCare AI
 
-## Unreleased
+## 0.4.2
+
+- Require explicit affirmative consent on import. Review older imports using the [upgrade guide](RELEASE-GUIDE.md#upgrade-to-042).
+- Retrieve matching notes from completed visits and keep results scoped to the selected patient. New demo setups include varied notes.
+- Include the Python retrieval script in the Compose server image. Add database integration checks for SQLite and disposable PostgreSQL, MySQL, MariaDB and MongoDB services.
+- Clarify connection credentials, setup instructions and documentation for source installations.
 
 Updated the server dependency tree and replaced ts-node-dev with Node watch mode. The ExcelJS and Prisma configuration overrides are pinned in server/package.json. Recheck workbook imports and client generation when updating these packages. Both npm audits reported zero known vulnerabilities on December 19, 2026.
 
