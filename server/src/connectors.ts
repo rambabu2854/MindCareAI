@@ -1,12 +1,12 @@
 import {connectionOptions,Endpoint} from './connection-options';
-import {Dataset,Row,entities,Entity,emptyDataset,validateDataset} from './clinical-domain';
+import {consentGranted,Dataset,Row,entities,Entity,emptyDataset,validateDataset} from './clinical-domain';
 import {DatabaseSync} from 'node:sqlite';
 import {realpathSync} from 'node:fs';
 import {resolve,relative,isAbsolute} from 'node:path';
 import {lookup} from 'node:dns/promises';
 export type Mapping={table?:string;path?:string;fields?:Record<string,string>};
 export type ConnectorConfig={provider:string;endpoint?:Endpoint;secretEnv?:string;url?:string;file?:string;database?:string;tables?:Partial<Record<Entity,Mapping>>;intervalMinutes?:number};
-export function mappedRows(rows:Row[],mapping?:Mapping):Row[]{return rows.map(row=>{const r:Row={};if(!mapping?.fields)Object.assign(r,row);else for(const [target,source] of Object.entries(mapping.fields)){if(!/^[a-zA-Z][a-zA-Z0-9]*$/.test(target))throw new Error('Invalid target field.');r[target]=source.split('.').reduce((v,k)=>v?.[k],row);}for(const [k,v]of Object.entries(r)){if(k==='id'||k.endsWith('Id'))r[k]=v==null?'':String(v);if(v instanceof Date)r[k]=v.toISOString();if(['symptoms','tags'].includes(k)&&typeof v==='string'){try{r[k]=JSON.parse(v);}catch{r[k]=v.split('|').filter(Boolean);}}if(k==='aiConsent'&&typeof v==='string')r[k]=v.toLowerCase()!=='false';if(['score','prescribedDoses','takenDoses','documentationMinutes','cost'].includes(k)&&v!==null&&v!=='')r[k]=Number(v);}return r;});}
+export function mappedRows(rows:Row[],mapping?:Mapping):Row[]{return rows.map(row=>{const r:Row={};if(!mapping?.fields)Object.assign(r,row);else for(const [target,source] of Object.entries(mapping.fields)){if(!/^[a-zA-Z][a-zA-Z0-9]*$/.test(target))throw new Error('Invalid target field.');r[target]=source.split('.').reduce((v,k)=>v?.[k],row);}for(const [k,v]of Object.entries(r)){if(k==='id'||k.endsWith('Id'))r[k]=v==null?'':String(v);if(v instanceof Date)r[k]=v.toISOString();if(['symptoms','tags'].includes(k)&&typeof v==='string'){try{r[k]=JSON.parse(v);}catch{r[k]=v.split('|').filter(Boolean);}}if(k==='aiConsent')r[k]=consentGranted(v);if(['score','prescribedDoses','takenDoses','documentationMinutes','cost'].includes(k)&&v!==null&&v!=='')r[k]=Number(v);}return r;});}
 export async function parseFile(bytes:Buffer,format:string,entity:Entity='patients',mapping?:Mapping):Promise<Dataset>{
  if(bytes.length>20*1024*1024)throw new Error('Import exceeds 20 MB.');const out=emptyDataset();
  if(format==='json'){const raw=JSON.parse(bytes.toString('utf8'));if(Array.isArray(raw)){out[entity]=mappedRows(raw,mapping);return out;}return validateDataset(raw);}

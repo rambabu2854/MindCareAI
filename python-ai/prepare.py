@@ -28,10 +28,12 @@ def prepare(payload):
         vec = vector(count)
         norm = math.sqrt(sum(x*x for x in vec.values()))
         score = sum(val * query.get(t, 0) for t, val in vec.items()) / (norm*qnorm) if norm*qnorm else 0
+        if score <= 0:
+            continue
         ranked.append({'visitId': str(v.get('id', '')), 'date': str(v.get('date', '')), 'text': v['notes'][:12000], 'relevance': round(score, 6)})
     ranked.sort(key=lambda v: (v['relevance'], v['date'], v['visitId']), reverse=True)
     return {'status': 'ready', 'model': 'tfidf-note-retrieval-1', 'python': sys.version.split()[0],
-            'method': 'Local TF-IDF cosine similarity to current recorded symptoms; recency breaks ties. Excerpts are original notes, not generated advice or clinical priority.',
+            'method': 'Local TF-IDF cosine similarity to recorded visit or patient symptoms; recency breaks ties. Excerpts are original notes, not generated advice or clinical priority.',
             'notesReviewed': len(docs), 'excerpts': ranked[:5]}
 
 if __name__ == '__main__':

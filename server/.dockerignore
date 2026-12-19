@@ -7,3 +7,5 @@ dist
 prisma/*.db*
 evaluation-results
 .next-v2
+
+.local-login.txt

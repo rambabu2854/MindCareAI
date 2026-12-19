@@ -25,3 +25,47 @@ test('CSV partial merge updates contact without losing chart or signed decision'
 test('clinical model versions require review, support rollback and respect consent',async()=>{assert.equal((await req('/clinical/intelligence/train','POST',{target:'clinical_event',mock:true})).status,201);let models=(await req('/clinical/intelligence')).body.models;const first=models.at(-1).id;assert.equal(models.at(-1).active,false);assert.equal((await req('/clinical/intelligence/activate','POST',{modelId:first,reason:'Reviewed mock evaluation',evaluationOnly:false})).status,400);assert.equal((await req('/clinical/intelligence/activate','POST',{modelId:first,reason:'Reviewed mock evaluation',evaluationOnly:true})).status,200);assert.equal((await req('/clinical/intelligence/patient/P0003')).body.predictions.length,0);assert.equal((await req('/clinical/intelligence/patient/P0004')).body.predictions.length,1);assert.equal((await req('/clinical/intelligence/train','POST',{target:'clinical_event',mock:true})).status,201);models=(await req('/clinical/intelligence')).body.models;const second=models.at(-1).id;assert.equal((await req('/clinical/intelligence/activate','POST',{modelId:second,reason:'Review second candidate',evaluationOnly:true})).status,200);assert.equal((await req('/clinical/intelligence/activate','POST',{modelId:first,reason:'Rollback for evaluation comparison',evaluationOnly:true})).status,200);assert.equal((await req('/clinical/intelligence')).body.models.find(m=>m.active).id,first);});
 test('model governance rejects other-source IDs and viewer writes; feedback does not train',async()=>{assert.equal((await req('/clinical/intelligence/activate','POST',{modelId:'other-source',reason:'Attempt selection',evaluationOnly:true})).status,404);await prisma.user.update({where:{id:user.id},data:{role:'VIEWER'}});assert.equal((await req('/clinical/intelligence/train','POST',{target:'clinical_event',mock:true})).status,403);await prisma.user.update({where:{id:user.id},data:{role:'ADMIN'}});let state=(await req('/clinical/intelligence')).body;const count=state.models.length;assert.equal((await req('/clinical/intelligence/adjudicate','POST',{decisionId:state.decisions[0].id,result:'insufficient',reason:'Clinical outcomes not yet observed'})).status,200);state=(await req('/clinical/intelligence')).body;assert.equal(state.models.length,count);assert.equal(state.adjudications.at(-1).trainingEligible,false);});
 test('medication signing requires a separate reconciliation reason',async()=>{const b=(await req('/clinical/patient/P0004')).body;assert.equal((await req('/clinical/decision','POST',{patientId:'P0004',doctorId:'D04',sourceKey:b.sourceKey,choice:'modify',reason:'Plan changed',notes:'Recorded review',medicationName:'Sertraline'})).status,400);assert.equal((await req('/clinical/intelligence/medication','POST',{patientId:'P0004',candidate:'Uncovered drug'})).body.status,'REVIEW_REQUIRED');});
+test('consent import requires an explicit affirmative value across CSV and JSON',async()=>{
+ const csv=await parseFile(Buffer.from('id,aiConsent\nA,no\nB,0\nC,\nD,false\nE, YES \nF,unknown\nG,1'),'csv');
+ assert.deepEqual(csv.patients.map(p=>p.aiConsent),[false,false,false,false,true,false,true]);
+ const patients=[true,false,1,0,undefined,null,' TRUE ','n'].map((aiConsent,i)=>({id:String(i),aiConsent}));
+ const json=await parseFile(Buffer.from(JSON.stringify({patients})),'json');
+ assert.deepEqual(json.patients.map(p=>p.aiConsent),[true,false,true,false,false,false,true,false]);
+});
+test('SQLite adapter reads mapped columns and preserves explicit consent only',async()=>{
+ const {DatabaseSync}=require('node:sqlite');
+ const db=new DatabaseSync(join(dir,'connector.sqlite'));
+ const previous=process.env.MINDCARE_IMPORT_ROOT;
+ try {
+  db.exec("CREATE TABLE people(pid TEXT, consent TEXT); INSERT INTO people VALUES ('a','No'),('b','1'),('c',NULL)");
+  process.env.MINDCARE_IMPORT_ROOT=dir;
+  const data=await readConnector({provider:'sqlite',file:'connector.sqlite',tables:{patients:{table:'people',fields:{id:'pid',aiConsent:'consent'}}}});
+  assert.deepEqual(data.patients.map(p=>p.aiConsent),[false,true,false]);
+ } finally {
+  db.close();
+  if(previous===undefined)delete process.env.MINDCARE_IMPORT_ROOT;
+  else process.env.MINDCARE_IMPORT_ROOT=previous;
+ }
+});
+test('doctor workspace ranks relevant completed visits and suppresses opted-out records',async()=>{
+ const r=await req('/clinical/patient/P0004/notes');
+ assert.equal(r.status,200);
+ assert.ok(r.body.excerpts.length>0);
+ for(const e of r.body.excerpts){
+  assert.ok(e.relevance>0);
+  const original=dataset.visits.find(v=>v.id===e.visitId);
+  assert.equal(original.patientId,'P0004');
+  assert.equal(original.status,'completed');
+  assert.equal(e.text,original.notes);
+ }
+ const denied=await req('/clinical/patient/P0003/notes');
+ assert.equal(denied.body.status,'consent_required');
+ assert.deepEqual(denied.body.excerpts,[]);
+});
+test('a new imported denial supersedes an earlier local grant',async()=>{
+ const grant=await req('/clinical/consent','POST',{patientId:'P0004',allowed:true,reason:'Consent recorded for test'});
+ assert.equal(grant.status,200);
+ const update=await req('/clinical/import','POST',{format:'csv',entity:'patients',merge:true,name:'consent.csv',base64:Buffer.from('id,aiConsent\nP0004,No').toString('base64')});
+ assert.equal(update.status,200);
+ assert.equal((await req('/clinical/patient/P0004/notes')).body.status,'consent_required');
+});

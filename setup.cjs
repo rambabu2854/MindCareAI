@@ -19,5 +19,5 @@ try {
  run(server,['node_modules/typescript/bin/tsc']);
  run(server,['scripts/setup.cjs']);
  run(join(root,'client'),['node_modules/next/dist/bin/next','build','--webpack']);
- console.log('Setup complete. Save the displayed account details, then run run.bat.');
+ console.log('Setup complete. Read server/.local-login.txt privately, then run run.bat.');
 }catch(error){console.error(error.message);process.exitCode=1;}

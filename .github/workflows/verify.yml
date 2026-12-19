@@ -21,3 +21,43 @@ jobs:
       - run: npm ci --prefix server --ignore-scripts --no-audit
       - run: npm ci --prefix client --ignore-scripts --no-audit
       - run: npm run verify
+  databases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: fixture, POSTGRES_PASSWORD: fixture}
+        ports: ['127.0.0.1:5432:5432']
+        options: --health-cmd "pg_isready -U fixture" --health-interval 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env: {MYSQL_DATABASE: fixture, MYSQL_USER: fixture, MYSQL_PASSWORD: fixture, MYSQL_ROOT_PASSWORD: local_root}
+        ports: ['127.0.0.1:3306:3306']
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 5s --health-retries 25
+      mariadb:
+        image: mariadb:11
+        env: {MARIADB_DATABASE: fixture, MARIADB_USER: fixture, MARIADB_PASSWORD: fixture, MARIADB_ROOT_PASSWORD: local_root}
+        ports: ['127.0.0.1:3307:3306']
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 25
+      mongo:
+        image: mongo:7
+        env: {MONGO_INITDB_ROOT_USERNAME: fixture, MONGO_INITDB_ROOT_PASSWORD: fixture}
+        ports: ['127.0.0.1:27017:27017']
+        options: --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'" --health-interval 5s --health-retries 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: docker compose build server
+      - run: docker compose run --rm --no-deps server node --test tests/python-ai.test.cjs
+      - run: npm ci --prefix server --ignore-scripts --no-audit
+      - run: cd server && npx prisma generate
+      - run: npm run build --prefix server
+      - run: node --test server/tests/disposable-databases.cjs
+        env:
+          MINDCARE_CI_FIXTURES: disposable
+          MINDCARE_CONNECTOR_CI: fixture

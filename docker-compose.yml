@@ -1,6 +1,9 @@
 services:
   server:
-    build: ./server
+    build:
+      context: ./server
+      additional_contexts:
+        retrieval: ./python-ai
     environment:
       DATABASE_URL: file:/data/mindcare.db
       PORT: 4100

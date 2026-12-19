@@ -7,11 +7,15 @@ export type Entity=typeof entities[number];
 export type Dataset=Record<Entity,Row[]>;
 export const emptyDataset=():Dataset=>Object.fromEntries(entities.map(e=>[e,[]])) as unknown as Dataset;
 export const fingerprint=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+export function consentGranted(value: unknown): boolean {
+ return value === true || value === 1 ||
+   (typeof value === 'string' && ['true', 'yes', '1'].includes(value.trim().toLowerCase()));
+}
 export function validateDataset(input:unknown):Dataset {
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Expected a clinical dataset object.');
  const data=emptyDataset();let count=0;
  for(const e of entities){const rows=(input as Row)[e]??[];if(!Array.isArray(rows)||rows.length>100000)throw new Error(`${e}: expected an array of at most 100000 records.`);const ids=new Set<string>();
-  data[e]=rows.map((r:Row)=>{if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id.trim()||r.id.length>150)throw new Error(`${e}: each record needs a nonblank string ID.`);if(ids.has(r.id))throw new Error(`${e}: duplicate ID ${r.id}.`);ids.add(r.id);for(const [key,value]of Object.entries(r)){if(value!==null&&typeof value==='object'&&!(Array.isArray(value)&&['symptoms','tags'].includes(key)&&value.every(x=>typeof x==='string')))throw new Error(`${e}.${key}: use scalar values or a string array for symptoms/tags.`);}if(r.symptoms!==undefined&&!Array.isArray(r.symptoms))throw new Error('Symptoms must be a string array.');if(r.aiConsent!==undefined&&typeof r.aiConsent!=='boolean')throw new Error('AI consent must be boolean.');return {...r};});count+=rows.length;}
+  data[e]=rows.map((r:Row)=>{if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||!r.id.trim()||r.id.length>150)throw new Error(`${e}: each record needs a nonblank string ID.`);if(ids.has(r.id))throw new Error(`${e}: duplicate ID ${r.id}.`);ids.add(r.id);for(const [key,value]of Object.entries(r)){if(value!==null&&typeof value==='object'&&!(Array.isArray(value)&&['symptoms','tags'].includes(key)&&value.every(x=>typeof x==='string')))throw new Error(`${e}.${key}: use scalar values or a string array for symptoms/tags.`);}if(r.symptoms!==undefined&&!Array.isArray(r.symptoms))throw new Error('Symptoms must be a string array.');return e==='patients'?{...r,aiConsent:consentGranted(r.aiConsent)}:{...r};});count+=rows.length;}
  if(data.patients.length>10000||count>150000)throw new Error('Dataset limit: 10000 patients / 150000 total records.');
  const patients=new Set(data.patients.map(p=>p.id));for(const e of entities.filter(e=>!['patients','doctors','surveys','operations'].includes(e)))for(const row of data[e])if(!patients.has(row.patientId))throw new Error(`${e}: unknown patient reference ${row.patientId}. Import patients first or use a complete dataset.`);
  return data;
